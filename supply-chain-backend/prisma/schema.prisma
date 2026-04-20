@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Shipment {
+  id          String   @id @default(cuid())
+  cargo       String
+  mode        String
+  client      String
+  origin      String
+  destination String
+  eta         String
+  priority    String
+  status      String
+  createdAt   DateTime @default(now())
+}
+
+model Partner {
+  id         String   @id @default(cuid())
+  name       String
+  type       String
+  contact    String
+  region     String
+  rating     Float
+  onTimeRate Int
+  status     String
+  createdAt  DateTime @default(now())
+}
+
+model SecurityEvent {
+  id        String   @id @default(cuid())
+  user      String
+  activity  String
+  severity  String
+  status    String
+  createdAt DateTime @default(now())
+}
+
+model BlockedFile {
+  id          String   @id @default(cuid())
+  file        String
+  uploader    String
+  malwareRisk String
+  action      String
+  createdAt   DateTime @default(now())
+}
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  method     String
+  path       String
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+}
+
