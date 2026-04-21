@@ -34,6 +34,11 @@ router.post(
   validateRequest,
   async (req, res) => {
     try {
+      if (!JWT_SECRET) {
+        console.error("JWT_SECRET is not configured");
+        return res.status(500).json({ error: "Server configuration error" });
+      }
+
       const { email, password } = req.body;
 
       const user = await prisma.user.findUnique({
@@ -42,14 +47,14 @@ router.post(
 
       if (!user) {
         await createAuditLog(req, "LOGIN_FAILED", "AUTH", null);
-        return res.status(401).json({ error: "Invalid credentials" });
+        return res.status(401).json({ error: "Invalid email or password" });
       }
 
       const isMatch = await bcrypt.compare(password, user.password);
 
       if (!isMatch) {
         await createAuditLog(req, "LOGIN_FAILED", "AUTH", user.id);
-        return res.status(401).json({ error: "Invalid credentials" });
+        return res.status(401).json({ error: "Invalid email or password" });
       }
 
       const token = jwt.sign(
@@ -60,7 +65,7 @@ router.post(
           role: user.role,
         },
         JWT_SECRET,
-        { expiresIn: "1d" }
+        { expiresIn: "7d" }
       );
 
       req.user = {
@@ -82,8 +87,8 @@ router.post(
         },
       });
     } catch (error) {
-      console.error("POST /api/auth/login error:", error);
-      res.status(500).json({ error: "Login failed" });
+      console.error("POST /api/auth/login error:", error.message || error);
+      res.status(500).json({ error: "Login failed. Please try again." });
     }
   }
 );

@@ -336,17 +336,27 @@ function App() {
     }
     try {
       const response = await fetch(`${API_BASE}/auth/login`, {
-        method: "POST", headers: { "Content-Type":"application/json" },
-        body: JSON.stringify({ email: loginForm.email, password: loginForm.password }),
+        method: "POST", 
+        headers: { "Content-Type":"application/json" },
+        body: JSON.stringify({ email: loginForm.email.trim(), password: loginForm.password }),
       });
       const data = await response.json();
-      if (!response.ok) { showToast(data.error || "Login failed","error"); return; }
+      if (!response.ok) { 
+        const errorMsg = data.details 
+          ? data.details.map(d => d.msg).join(", ")
+          : data.error || "Login failed";
+        showToast(errorMsg, "error"); 
+        return; 
+      }
       localStorage.setItem("token", data.token);
-      setToken(data.token); setUser(data.user);
+      setToken(data.token); 
+      setUser(data.user);
       setActivePage(rolePermissions[data.user.role]?.[0] || "Dashboard");
+      setLoginForm({ email:"", password:"" });
       showToast("Login successful","success");
     } catch (error) {
-      console.error(error); showToast("Backend connection failed","error");
+      console.error("Login error:", error); 
+      showToast("Cannot connect to backend. Make sure the server is running on port 5000.","error");
     }
   }
 
